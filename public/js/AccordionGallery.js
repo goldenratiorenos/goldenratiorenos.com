@@ -80,6 +80,7 @@
     const mediaEls = [];
     const barEls = [];
     const textEls = [];
+    const ctaEls = [];
 
     opts.items.forEach((item, i) => {
       const isActive = i === active;
@@ -136,27 +137,46 @@
         panel.appendChild(labelWrap);
       }
 
-      const hint = document.createElement('span');
-      hint.className = 'ag-panel__hint';
-      hint.setAttribute('aria-hidden', 'true');
-      hint.textContent = 'View gallery \u2192';
-      panel.appendChild(hint);
+      const chevron = document.createElement('span');
+      chevron.className = 'ag-panel__chevron';
+      chevron.setAttribute('aria-hidden', 'true');
+      chevron.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+      panel.appendChild(chevron);
+
+      const ctaBtn = document.createElement('button');
+      ctaBtn.type = 'button';
+      ctaBtn.className = 'ag-panel__cta';
+      ctaBtn.textContent = item.photoCount > 1 ? `View Gallery (${item.photoCount}) \u2192` : 'View Gallery \u2192';
+      ctaBtn.setAttribute('aria-label', `Open gallery for ${item.label || 'project'}`);
+      ctaBtn.tabIndex = isActive ? 0 : -1;
+      ctaBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (typeof opts.onPanelClick === 'function') {
+          opts.onPanelClick(item, i, e);
+        }
+      });
+      panel.appendChild(ctaBtn);
 
       panelEls.push(panel);
       mediaEls.push(media);
       barEls.push(bar);
       textEls.push(text);
+      ctaEls.push(ctaBtn);
 
       // Event Handlers
-      panel.addEventListener('mouseenter', () => {
-        if (opts.trigger === 'hover') setActive(i);
+      panel.addEventListener('pointerenter', (e) => {
+        if (opts.trigger === 'hover' && e.pointerType === 'mouse' && !isMobileStacked()) {
+          setActive(i);
+        }
       });
 
       panel.addEventListener('click', (e) => {
+        if (e.target.closest && e.target.closest('.ag-panel__cta')) return;
         if (i !== active) {
           e.preventDefault();
           setActive(i);
-        } else if (typeof opts.onPanelClick === 'function') {
+        } else if (!isMobileStacked() && typeof opts.onPanelClick === 'function') {
           opts.onPanelClick(item, i, e);
         }
       });
@@ -177,7 +197,10 @@
           setActive(target);
           panelEls[target]?.focus();
         } else if (e.key === 'Enter' || e.key === ' ') {
-          if (typeof opts.onPanelClick === 'function') {
+          if (i !== active) {
+            e.preventDefault();
+            setActive(i);
+          } else if (typeof opts.onPanelClick === 'function') {
             e.preventDefault();
             opts.onPanelClick(item, i, e);
           }
@@ -224,10 +247,13 @@
             panel.classList.remove('ag-panel--active');
             panel.removeAttribute('aria-current');
           }
+          if (ctaEls[i]) {
+            ctaEls[i].tabIndex = isActive ? 0 : -1;
+          }
 
           if (stacked) {
             newTl.to(panel, {
-              height: isActive ? 260 : 72,
+              height: isActive ? 280 : 72,
               flexGrow: 0,
               rotateX: 0,
               rotateY: 0,
@@ -308,10 +334,13 @@
             panel.classList.remove('ag-panel--active');
             panel.removeAttribute('aria-current');
           }
+          if (ctaEls[i]) {
+            ctaEls[i].tabIndex = isActive ? 0 : -1;
+          }
 
           if (stacked) {
             panel.style.flexGrow = '0';
-            panel.style.height = isActive ? '260px' : '72px';
+            panel.style.height = isActive ? '280px' : '72px';
             if (mediaEls[i]) {
               mediaEls[i].style.transform = 'none';
               mediaEls[i].style.filter = isActive || !opts.grayscale ? 'grayscale(0)' : 'grayscale(1)';

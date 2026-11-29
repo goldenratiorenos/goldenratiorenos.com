@@ -395,7 +395,8 @@
           label: match.title,
           alt: match.title,
           id: match.id,
-          projectId: match.projectId || match.id
+          projectId: match.projectId || match.id,
+          photoCount: (match.images && match.images.length) ? match.images.length : 1
         });
       }
     });
@@ -414,7 +415,8 @@
           label: match.title,
           alt: match.title,
           id: match.id,
-          projectId: match.projectId || match.id
+          projectId: match.projectId || match.id,
+          photoCount: (match.images && match.images.length) ? match.images.length : 1
         };
       });
     }
