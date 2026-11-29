@@ -3,8 +3,7 @@
    Theme: Dark Mode + Gold Accents + Translucency
    ============================================================ */
 
-/* 1. Google Fonts Import */
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&display=swap');
+/* 1. Fonts loaded via <link> in index.html */
 
 /* 2. CSS Custom Properties (Design Tokens) */
 :root {
@@ -29,6 +28,7 @@
   --color-foreground:  #FAFAF9;
   --color-muted:       #44403C;
   --color-destructive: #DC2626;
+  --color-error:       #F87171;
 
   --gradient-gold: linear-gradient(135deg, var(--color-gold), var(--color-gold-light));
   --gradient-dark: linear-gradient(180deg, #0C0A09 0%, #1C1917 100%);
@@ -176,6 +176,10 @@ p { color: var(--color-text-muted); }
 }
 
 /* 8. Section Shared Styles */
+main section[id] {
+  scroll-margin-top: 80px;
+}
+
 .section-header {
   text-align: center;
   max-width: 680px;
@@ -211,12 +215,16 @@ p { color: var(--color-text-muted); }
   transition: background 0.4s, padding 0.4s, backdrop-filter 0.4s;
 }
 
-.site-header.scrolled {
-  background: rgba(12, 10, 9, 0.85);
+.site-header.scrolled,
+.site-header.menu-open {
+  background: rgba(12, 10, 9, 0.92);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  padding: 14px 0;
   border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+
+.site-header.scrolled {
+  padding: 14px 0;
 }
 
 .header-container {
@@ -289,6 +297,16 @@ p { color: var(--color-text-muted); }
   box-shadow: 0 6px 20px rgba(217,119,6,0.45);
 }
 
+.nav-menu a.nav-active:not(.nav-cta) {
+  color: var(--color-gold);
+}
+
+.nav-menu a.nav-cta.nav-active {
+  background: var(--color-gold-light);
+  color: #0C0A09 !important;
+  box-shadow: 0 0 0 2px rgba(250, 250, 249, 0.35), 0 6px 20px rgba(217, 119, 6, 0.45);
+}
+
 /* Hamburger */
 .nav-toggle {
   display: none;
@@ -320,17 +338,17 @@ p { color: var(--color-text-muted); }
   left: 0;
 }
 
-.hamburger::before { top: -8px; }
-.hamburger::after  { top: 8px;  }
+.hamburger::before { top: -7px; }
+.hamburger::after  { top: 7px;  }
 
 .nav-toggle[aria-expanded="true"] .hamburger {
   background: transparent;
 }
 .nav-toggle[aria-expanded="true"] .hamburger::before {
-  transform: rotate(45deg) translate(5px, 6px);
+  transform: translateY(7px) rotate(45deg);
 }
 .nav-toggle[aria-expanded="true"] .hamburger::after {
-  transform: rotate(-45deg) translate(5px, -6px);
+  transform: translateY(-7px) rotate(-45deg);
 }
 
 /* ===========================================================
@@ -339,6 +357,7 @@ p { color: var(--color-text-muted); }
 .hero-section {
   position: relative;
   min-height: 100vh;
+  min-height: 100svh;
   display: flex;
   align-items: center;
   background-color: var(--color-bg);
@@ -347,16 +366,11 @@ p { color: var(--color-text-muted); }
 
 .hero-video {
   position: absolute;
-  top: 50%;
-  left: 50%;
-  min-width: 100%;
-  min-height: 100%;
-  width: auto;
-  height: auto;
-  transform: translate(-50%, -50%) scale(1.2);
-  transform-origin: top left;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
-  object-position: top left;
+  object-position: center;
   z-index: 0;
   pointer-events: none;
   opacity: 0.85;
@@ -775,6 +789,11 @@ button.portfolio-item:focus-visible {
   outline: none;
 }
 
+.lightbox-nav-btn:disabled {
+  opacity: 0.3;
+  pointer-events: none;
+}
+
 /* Keyboard Focus outlines */
 .lightbox-close-btn:focus-visible,
 .lightbox-nav-btn:focus-visible {
@@ -784,39 +803,66 @@ button.portfolio-item:focus-visible {
 
 /* Responsive adjustments for Lightbox overlay */
 @media (max-width: 768px) {
+  .lightbox-modal {
+    padding: 64px 14px 20px;
+  }
+
   .lightbox-content-wrapper {
-    flex-direction: column;
-    gap: 16px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    align-items: stretch;
   }
 
-  .lightbox-nav-btn {
-    position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 44px;
-    height: 44px;
-    font-size: 1.25rem;
-  }
-
-  .lightbox-nav-btn.prev { left: 8px; }
-  .lightbox-nav-btn.next { right: 8px; }
-
-  .lightbox-close-btn {
-    top: 12px;
-    right: 12px;
-    font-size: 2.2rem;
+  .lightbox-main {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    max-height: calc(100svh - 152px);
   }
 
   .lightbox-image-container {
     aspect-ratio: 4/3;
+    flex-shrink: 0;
   }
 
   .lightbox-image {
-    max-height: 45vh;
+    max-height: 45svh;
   }
 
   .lightbox-details {
     padding: 16px;
+    overflow-y: auto;
+  }
+
+  .lightbox-nav-btn {
+    position: static;
+    transform: none;
+    width: 100%;
+    height: 46px;
+    border-radius: var(--radius-md);
+    font-size: 1.25rem;
+    grid-row: 2;
+  }
+
+  .lightbox-nav-btn.prev {
+    grid-column: 1;
+    left: auto;
+  }
+
+  .lightbox-nav-btn.next {
+    grid-column: 2;
+    right: auto;
+  }
+
+  .lightbox-close-btn {
+    top: 12px;
+    right: 14px;
+    width: 44px;
+    height: 44px;
+    font-size: 1.8rem;
+    background: rgba(28, 25, 23, 0.9);
+    border: 1px solid var(--color-border);
+    color: var(--color-white);
   }
 }
 
@@ -921,7 +967,8 @@ button.portfolio-item:focus-visible {
   margin-bottom: 20px;
 }
 
-.trust-content > p {
+.trust-content > p,
+.trust-text > p {
   margin-bottom: 28px;
 }
 
@@ -932,21 +979,22 @@ button.portfolio-item:focus-visible {
 }
 
 .trust-list li {
-  display: flex;
-  align-items: flex-start;
-  gap: 14px;
+  display: block;
+  position: relative;
   font-size: 0.95rem;
   color: var(--color-text-muted);
-  padding: 14px 18px;
+  padding: 16px 18px 16px 52px;
   background: var(--color-surface-2);
   border-radius: var(--radius-md);
   border: 1px solid var(--color-border);
-  line-height: 1.6;
+  line-height: 1.65;
 }
 
 .trust-list li::before {
   content: '✓';
-  flex-shrink: 0;
+  position: absolute;
+  left: 16px;
+  top: 18px;
   width: 22px;
   height: 22px;
   background: rgba(201,168,76,0.15);
@@ -958,7 +1006,6 @@ button.portfolio-item:focus-visible {
   align-items: center;
   justify-content: center;
   font-weight: 700;
-  margin-top: 1px;
 }
 
 .trust-list li strong {
@@ -1004,7 +1051,8 @@ button.portfolio-item:focus-visible {
 
 .badge-number {
   font-family: var(--font-heading);
-  font-size: 2.2rem;
+  font-size: clamp(1.35rem, 4.5vw, 2.2rem);
+  line-height: 1.15;
   font-weight: 700;
   background: var(--gradient-gold);
   -webkit-background-clip: text;
@@ -1115,7 +1163,7 @@ button.portfolio-item:focus-visible {
   border-radius: var(--radius-md);
   padding: 13px 16px;
   font-family: var(--font-body);
-  font-size: 0.95rem;
+  font-size: 1rem;
   color: var(--color-text);
   transition: var(--transition);
   outline: none;
@@ -1310,6 +1358,16 @@ button.portfolio-item:focus-visible {
   opacity: 0.6;
 }
 
+.footer-bottom {
+  text-align: center;
+}
+
+.footer-bottom p {
+  font-size: 0.84rem;
+  color: var(--color-text-muted);
+  margin: 0;
+}
+
 /* ===========================================================
    SCROLL ANIMATIONS
    =========================================================== */
@@ -1346,6 +1404,12 @@ button.portfolio-item:focus-visible {
 /* ===========================================================
    RESPONSIVE
    =========================================================== */
+@media (max-height: 700px) {
+  .hero-section::after {
+    display: none;
+  }
+}
+
 @media (max-width: 1024px) {
   .trust-grid {
     grid-template-columns: 1fr;
@@ -1355,6 +1419,8 @@ button.portfolio-item:focus-visible {
   .trust-badge-container {
     grid-template-columns: repeat(2, 1fr);
     max-width: 480px;
+    width: 100%;
+    margin: 0 auto;
   }
 }
 
@@ -1363,8 +1429,22 @@ button.portfolio-item:focus-visible {
     --section-pad: 72px;
   }
 
+  .site-header {
+    padding: 14px 0;
+  }
+
+  .section-header {
+    margin: 0 auto 36px;
+  }
+
   .nav-toggle {
-    display: block;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border-radius: var(--radius-sm);
   }
 
   .nav-menu {
@@ -1377,7 +1457,10 @@ button.portfolio-item:focus-visible {
     align-items: stretch;
     background: rgba(15,15,15,0.97);
     backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
     border-top: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--color-border);
+    box-shadow: 0 16px 32px rgba(0, 0, 0, 0.55);
     padding: 16px;
     gap: 4px;
   }
@@ -1386,13 +1469,40 @@ button.portfolio-item:focus-visible {
     display: flex;
   }
 
+  .nav-menu li {
+    width: 100%;
+  }
+
   .nav-menu a {
-    padding: 12px 16px;
+    display: block;
+    width: 100%;
+    padding: 13px 16px;
   }
 
   .nav-menu .nav-cta {
+    display: block;
+    width: 100%;
     text-align: center;
-    margin-top: 8px;
+    margin-top: 10px;
+    padding: 13px 20px;
+  }
+
+  .hero-overlay {
+    background: linear-gradient(
+      to bottom,
+      rgba(12, 10, 9, 0.84) 0%,
+      rgba(12, 10, 9, 0.78) 55%,
+      rgba(12, 10, 9, 0.94) 100%
+    );
+  }
+
+  .hero-container {
+    padding-top: 96px;
+    padding-bottom: 64px;
+  }
+
+  .hero-section::after {
+    display: none;
   }
 
   .hero-actions {
@@ -1412,16 +1522,73 @@ button.portfolio-item:focus-visible {
   .footer-container {
     grid-template-columns: 1fr;
     gap: 32px;
+    padding-bottom: 28px;
+    margin-bottom: 20px;
   }
 }
 
 @media (max-width: 560px) {
+  .logo-bold {
+    font-size: 1.25rem;
+  }
+
+  .logo-light {
+    font-size: 0.85rem;
+  }
+
+  .hero-subtitle {
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    padding: 6px 14px;
+    margin-bottom: 16px;
+  }
+
+  .hero-lead {
+    font-size: 1rem;
+    margin-bottom: 28px;
+  }
+
+  .hero-actions {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    gap: 12px;
+  }
+
+  .hero-actions .btn {
+    width: 100%;
+    justify-content: center;
+    padding: 14px 20px;
+  }
+
   .services-grid {
     grid-template-columns: 1fr;
   }
 
+  .service-card {
+    padding: 26px 20px;
+  }
+
   .trust-badge-container {
     grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .badge-card {
+    padding: 24px 12px;
+  }
+
+  .badge-label {
+    font-size: 0.72rem;
+    letter-spacing: 0.04em;
+  }
+
+  .contact-form-container {
+    padding: 24px 18px;
+  }
+
+  .footer-bottom {
+    text-align: left;
   }
 
   .portfolio-filters {

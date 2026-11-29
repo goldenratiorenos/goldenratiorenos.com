@@ -33,17 +33,34 @@
   const navMenu   = document.querySelector('.nav-menu');
 
   if (navToggle && navMenu) {
+    function closeMobileMenu(restoreFocus = false) {
+      navToggle.setAttribute('aria-expanded', 'false');
+      navMenu.classList.remove('is-open');
+      if (header) header.classList.remove('menu-open');
+      if (restoreFocus) navToggle.focus();
+    }
+
     navToggle.addEventListener('click', () => {
       const isExpanded = navToggle.getAttribute('aria-expanded') === 'true';
       navToggle.setAttribute('aria-expanded', String(!isExpanded));
       navMenu.classList.toggle('is-open');
+      if (header) header.classList.toggle('menu-open', !isExpanded);
     });
 
     navMenu.querySelectorAll('a').forEach((link) => {
-      link.addEventListener('click', () => {
-        navToggle.setAttribute('aria-expanded', 'false');
-        navMenu.classList.remove('is-open');
-      });
+      link.addEventListener('click', () => closeMobileMenu(false));
+    });
+
+    document.addEventListener('click', (e) => {
+      if (navMenu.classList.contains('is-open') && header && !header.contains(e.target)) {
+        closeMobileMenu(false);
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && navMenu.classList.contains('is-open')) {
+        closeMobileMenu(true);
+      }
     });
   }
 
@@ -235,8 +252,12 @@
     }
     if (lightboxTitle) lightboxTitle.textContent = imgData.title || '';
     if (lightboxCategory) lightboxCategory.textContent = imgData.category || '';
+    const hasMultiple = activeProjectImages.length > 1;
+    if (lightboxPrev) lightboxPrev.disabled = !hasMultiple;
+    if (lightboxNext) lightboxNext.disabled = !hasMultiple;
+
     if (lightboxDesc) {
-      if (activeProjectImages.length > 1) {
+      if (hasMultiple) {
         lightboxDesc.innerHTML = `<strong>${currentImageIndex + 1} / ${activeProjectImages.length}</strong> &mdash; ${escapeHtml(imgData.description)}`;
       } else {
         lightboxDesc.textContent = imgData.description;
@@ -277,6 +298,26 @@
         closeLightbox();
       }
     });
+
+    let touchStartX = 0;
+    let touchStartY = 0;
+    lightbox.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 1) {
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+      }
+    }, { passive: true });
+
+    lightbox.addEventListener('touchend', (e) => {
+      if (e.changedTouches.length === 1) {
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        const dy = e.changedTouches[0].clientY - touchStartY;
+        if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) {
+          if (dx < 0) nextImage();
+          else prevImage();
+        }
+      }
+    }, { passive: true });
   }
 
   // Keyboard Navigation & Focus Trap inside Lightbox
@@ -676,18 +717,10 @@
           }
         });
       },
-      { threshold: 0.4 }
+      { rootMargin: '-25% 0px -65% 0px', threshold: 0 }
     );
 
     sections.forEach((s) => navObserver.observe(s));
   }
-
-  const style = document.createElement('style');
-  style.textContent = `
-    .nav-menu a.nav-active {
-      color: var(--color-gold) !important;
-    }
-  `;
-  document.head.appendChild(style);
 
 })();

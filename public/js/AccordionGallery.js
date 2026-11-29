@@ -54,6 +54,15 @@
         ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
         : false;
 
+    const mobileMql =
+      typeof window !== 'undefined' && window.matchMedia
+        ? window.matchMedia('(max-width: 768px)')
+        : null;
+
+    function isMobileStacked() {
+      return vertical || (mobileMql ? mobileMql.matches : false);
+    }
+
     // Render HTML structure
     container.innerHTML = '';
     const rootEl = document.createElement('div');
@@ -127,6 +136,12 @@
         panel.appendChild(labelWrap);
       }
 
+      const hint = document.createElement('span');
+      hint.className = 'ag-panel__hint';
+      hint.setAttribute('aria-hidden', 'true');
+      hint.textContent = 'View gallery \u2192';
+      panel.appendChild(hint);
+
       panelEls.push(panel);
       mediaEls.push(media);
       barEls.push(bar);
@@ -153,12 +168,14 @@
       panel.addEventListener('keydown', (e) => {
         if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
           e.preventDefault();
-          setActive((active + 1) % count);
-          panelEls[(active + 1) % count]?.focus();
+          const target = (active + 1) % count;
+          setActive(target);
+          panelEls[target]?.focus();
         } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
           e.preventDefault();
-          setActive((active - 1 + count) % count);
-          panelEls[(active - 1 + count) % count]?.focus();
+          const target = (active - 1 + count) % count;
+          setActive(target);
+          panelEls[target]?.focus();
         } else if (e.key === 'Enter' || e.key === ' ') {
           if (typeof opts.onPanelClick === 'function') {
             e.preventDefault();
@@ -175,12 +192,21 @@
     function applyLayout(animate) {
       if (!panelEls.length) return;
 
+      const stacked = isMobileStacked();
+      rootEl.classList.toggle('accordion-gallery--stacked', stacked);
+
       const r = Math.min(Math.max(opts.expandRatio, 0.2), 0.9);
       const grow = count > 1 ? (r * (count - 1)) / (1 - r) : 1;
 
+      if (stacked) {
+        rootEl.style.height = 'auto';
+      } else {
+        rootEl.style.height = `${opts.height}px`;
+      }
+
       if (tl) tl.kill();
       const dur = animate && !prefersReduced && typeof gsap !== 'undefined' ? opts.duration : 0;
-      
+
       if (typeof gsap !== 'undefined') {
         const newTl = gsap.timeline();
 
@@ -199,36 +225,73 @@
             panel.removeAttribute('aria-current');
           }
 
-          const rot = isActive ? 0 : i < active ? opts.tilt : -opts.tilt;
-          const rotProp = vertical ? { rotateX: -rot } : { rotateY: rot };
+          if (stacked) {
+            newTl.to(panel, {
+              height: isActive ? 260 : 72,
+              flexGrow: 0,
+              rotateX: 0,
+              rotateY: 0,
+              duration: dur,
+              ease: opts.ease
+            }, 0);
 
-          newTl.to(panel, { flexGrow: isActive ? grow : 1, ...rotProp, duration: dur, ease: opts.ease }, 0);
+            if (media) {
+              const gray = opts.grayscale ? (isActive ? 0 : 1) : 0;
+              newTl.to(
+                media,
+                {
+                  xPercent: 0,
+                  yPercent: 0,
+                  x: 0,
+                  y: 0,
+                  '--ag-gray': gray,
+                  '--ag-dim': isActive ? 0.08 : 0.45,
+                  duration: dur,
+                  ease: opts.ease
+                },
+                0
+              );
+            }
 
-          if (media) {
-            const drift = Math.max(-1.5, Math.min(1.5, active - i));
-            const shift = drift * opts.parallax * mediaSize * 0.06;
-            const gray = opts.grayscale ? (isActive ? 0 : 1) : 0;
-            newTl.to(
-              media,
-              {
-                xPercent: -50,
-                yPercent: -50,
-                x: vertical ? 0 : isActive ? 0 : shift,
-                y: vertical ? (isActive ? 0 : shift) : 0,
-                '--ag-gray': gray,
-                '--ag-dim': isActive ? 0 : 0.35,
-                duration: dur,
-                ease: opts.ease
-              },
-              0
-            );
-          }
+            if (opts.showLabels && bar && text) {
+              if (isActive) {
+                newTl.to([bar, text], { opacity: 1, x: 0, duration: dur, ease: opts.ease, stagger: prefersReduced ? 0 : opts.stagger }, 0);
+              } else {
+                newTl.to(bar, { opacity: 0.45, x: 0, duration: dur * 0.6, ease: opts.ease }, 0);
+                newTl.to(text, { opacity: 0.82, x: 0, duration: dur * 0.6, ease: opts.ease }, 0);
+              }
+            }
+          } else {
+            panel.style.height = '';
+            const rot = isActive ? 0 : i < active ? opts.tilt : -opts.tilt;
+            newTl.to(panel, { flexGrow: isActive ? grow : 1, rotateX: 0, rotateY: rot, duration: dur, ease: opts.ease }, 0);
 
-          if (opts.showLabels && bar && text) {
-            if (isActive) {
-              newTl.to([bar, text], { opacity: 1, x: 0, duration: dur, ease: opts.ease, stagger: prefersReduced ? 0 : opts.stagger }, 0);
-            } else {
-              newTl.to([bar, text], { opacity: 0, x: -14, duration: dur * 0.6, ease: opts.ease }, 0);
+            if (media) {
+              const drift = Math.max(-1.5, Math.min(1.5, active - i));
+              const shift = drift * opts.parallax * mediaSize * 0.06;
+              const gray = opts.grayscale ? (isActive ? 0 : 1) : 0;
+              newTl.to(
+                media,
+                {
+                  xPercent: -50,
+                  yPercent: -50,
+                  x: isActive ? 0 : shift,
+                  y: 0,
+                  '--ag-gray': gray,
+                  '--ag-dim': isActive ? 0 : 0.35,
+                  duration: dur,
+                  ease: opts.ease
+                },
+                0
+              );
+            }
+
+            if (opts.showLabels && bar && text) {
+              if (isActive) {
+                newTl.to([bar, text], { opacity: 1, x: 0, duration: dur, ease: opts.ease, stagger: prefersReduced ? 0 : opts.stagger }, 0);
+              } else {
+                newTl.to([bar, text], { opacity: 0, x: -14, duration: dur * 0.6, ease: opts.ease }, 0);
+              }
             }
           }
         });
@@ -238,17 +301,43 @@
         // Fallback without GSAP
         panelEls.forEach((panel, i) => {
           const isActive = i === active;
-          panel.style.flexGrow = isActive ? grow : '1';
-          if (mediaEls[i]) {
-            mediaEls[i].style.filter = isActive || !opts.grayscale ? 'grayscale(0)' : 'grayscale(1)';
+          if (isActive) {
+            panel.classList.add('ag-panel--active');
+            panel.setAttribute('aria-current', 'true');
+          } else {
+            panel.classList.remove('ag-panel--active');
+            panel.removeAttribute('aria-current');
           }
-          if (barEls[i]) barEls[i].style.opacity = isActive ? '1' : '0';
-          if (textEls[i]) textEls[i].style.opacity = isActive ? '1' : '0';
+
+          if (stacked) {
+            panel.style.flexGrow = '0';
+            panel.style.height = isActive ? '260px' : '72px';
+            if (mediaEls[i]) {
+              mediaEls[i].style.transform = 'none';
+              mediaEls[i].style.filter = isActive || !opts.grayscale ? 'grayscale(0)' : 'grayscale(1)';
+            }
+            if (barEls[i]) barEls[i].style.opacity = isActive ? '1' : '0.45';
+            if (textEls[i]) textEls[i].style.opacity = isActive ? '1' : '0.82';
+          } else {
+            panel.style.height = '';
+            panel.style.flexGrow = isActive ? String(grow) : '1';
+            if (mediaEls[i]) {
+              mediaEls[i].style.transform = '';
+              mediaEls[i].style.filter = isActive || !opts.grayscale ? 'grayscale(0)' : 'grayscale(1)';
+            }
+            if (barEls[i]) barEls[i].style.opacity = isActive ? '1' : '0';
+            if (textEls[i]) textEls[i].style.opacity = isActive ? '1' : '0';
+          }
         });
       }
     }
 
     function measure() {
+      if (isMobileStacked()) {
+        rootEl.style.setProperty('--ag-media-size', '100%');
+        applyLayout(!firstRun);
+        return;
+      }
       const rect = rootEl.getBoundingClientRect();
       const total = vertical ? rect.height : rect.width;
       const usable = Math.max(total - opts.gap * (count - 1), 120);
@@ -267,6 +356,15 @@
     measure();
     firstRun = false;
 
+    const handleBreakpointChange = () => measure();
+    if (mobileMql) {
+      if (typeof mobileMql.addEventListener === 'function') {
+        mobileMql.addEventListener('change', handleBreakpointChange);
+      } else if (typeof mobileMql.addListener === 'function') {
+        mobileMql.addListener(handleBreakpointChange);
+      }
+    }
+
     let resizeObserver = null;
     if (typeof ResizeObserver !== 'undefined') {
       resizeObserver = new ResizeObserver(measure);
@@ -280,6 +378,13 @@
       getActive: () => active,
       destroy: () => {
         if (tl) tl.kill();
+        if (mobileMql) {
+          if (typeof mobileMql.removeEventListener === 'function') {
+            mobileMql.removeEventListener('change', handleBreakpointChange);
+          } else if (typeof mobileMql.removeListener === 'function') {
+            mobileMql.removeListener(handleBreakpointChange);
+          }
+        }
         if (resizeObserver) resizeObserver.disconnect();
         else window.removeEventListener('resize', measure);
         container.innerHTML = '';
