@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="bg-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1C1917" />
+      <stop offset="100%" stop-color="#0C0A09" />
+    </linearGradient>
+    <linearGradient id="wall-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FAF6EE" />
+      <stop offset="100%" stop-color="#E7DFD1" />
+    </linearGradient>
+    <linearGradient id="gold-stroke" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F5C451" />
+      <stop offset="55%" stop-color="#D99B38" />
+      <stop offset="100%" stop-color="#C98A2B" />
+    </linearGradient>
+    <linearGradient id="roof-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#D99B38" />
+      <stop offset="50%" stop-color="#F5C451" />
+      <stop offset="100%" stop-color="#C98A2B" />
+    </linearGradient>
+  </defs>
+
+  <!-- Dark Liquid-Glass Badge -->
+  <rect x="1.5" y="1.5" width="61" height="61" rx="14" fill="url(#bg-grad)" stroke="#C9A462" stroke-width="1.5" />
+
+  <!-- Chimney -->
+  <rect x="43" y="25.5" width="4.2" height="10" fill="#E8E2D5" />
+  <rect x="42.4" y="24.8" width="5.4" height="1.4" rx="0.4" fill="#57534E" />
+
+  <!-- Asymmetric Gable House Body -->
+  <polygon points="14.5,49 14.5,38 35,23.5 48,33.5 48,49" fill="url(#wall-grad)" />
+
+  <!-- Angled Trapezoidal Window -->
+  <polygon points="18.5,48.2 18.5,39.8 31.2,30.8 31.2,48.2" fill="#292524" stroke="#44403C" stroke-width="1.2" stroke-linejoin="round" />
+  <line x1="18.5" y1="39.8" x2="31.2" y2="39.8" stroke="#57534E" stroke-width="1" />
+  <line x1="24.8" y1="35.3" x2="24.8" y2="48.2" stroke="#57534E" stroke-width="1" />
+
+  <!-- Warm Wood Doorway -->
+  <rect x="40.2" y="40.8" width="5.2" height="8.2" fill="#A67C46" />
+  <rect x="39.8" y="40.4" width="6" height="0.9" fill="#D9A75A" />
+
+  <!-- Pitched Golden Roofline -->
+  <path d="M 12.2 39.6 L 35 23.5 L 49.8 34.9" fill="none" stroke="url(#roof-grad)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+
+  <!-- Golden Ratio Rectangle & Fibonacci Divisions -->
+  <rect x="4.5" y="15" width="55" height="34" fill="none" stroke="url(#gold-stroke)" stroke-width="1.4" opacity="0.78" />
+  <line x1="38.5" y1="15" x2="38.5" y2="49" stroke="url(#gold-stroke)" stroke-width="1" opacity="0.55" />
+  <line x1="38.5" y1="36" x2="59.5" y2="36" stroke="url(#gold-stroke)" stroke-width="1" opacity="0.55" />
+
+  <!-- Exact Fibonacci Spiral (34, 21, 13, 8, 5, 3) -->
+  <path d="M 4.5 49 A 34 34 0 0 1 38.5 15 A 21 21 0 0 1 59.5 36 A 13 13 0 0 1 46.5 49 A 8 8 0 0 1 38.5 41 A 5 5 0 0 1 43.5 36 A 3 3 0 0 1 46.5 39" fill="none" stroke="url(#gold-stroke)" stroke-width="1.8" stroke-linecap="round" />
+</svg>
