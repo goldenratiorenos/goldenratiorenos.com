@@ -370,7 +370,9 @@ main section[id] {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center;
+  object-position: left top;
+  transform: scale(1.22);
+  transform-origin: left top;
   z-index: 0;
   pointer-events: none;
   opacity: 0.85;
@@ -1522,6 +1524,12 @@ button.portfolio-item:focus-visible {
     margin-top: 18px;
     padding: 16px 24px;
     font-size: 1.05rem;
+  }
+
+  .hero-video {
+    object-position: center top;
+    transform: scale(1.15);
+    transform-origin: center top;
   }
 
   .hero-overlay {
